@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crosshair Lab – Test Valorant Crosshairs in a Live Firing Range</title>
+<meta name="description" content="Test a Valorant crosshair in a live firing range, browse 200 presets and copy the profile code into the game. Free, unofficial, no sign-up.">
+<link rel="canonical" href="https://crosshairlab.useful-indeed.com/">
+<meta property="og:site_name" content="useful-indeed">
+<meta property="og:title" content="Crosshair Lab – Test Valorant Crosshairs in a Live Firing Range">
+<meta property="og:description" content="Test a Valorant crosshair in a live firing range, browse 200 presets and copy the profile code into the game. Free, unofficial, no sign-up.">
+<meta property="og:url" content="https://crosshairlab.useful-indeed.com/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://crosshairlab.useful-indeed.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9QZY61DZ0G"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-9QZY61DZ0G');</script>
+<meta name="version" content="1.0">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="logo.svg">
+<link rel="stylesheet" href="useful-indeed/footer.css">
+<script src="version-log.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: big first-person range on the left (sticky) with code under it; preset library and controls on the right. Single dark theme by choice. */
+:root {
+  --bg: #11151b;
+  --panel: #19202a;
+  --line: #2a3340;
+  --text: #e7ebf0;
+  --muted: #8b96a6;
+  --accent: #ffa23d;
+  --accent-ink: #1a1206;
+  --danger: #ff6b6b;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: 16px 24px 4px; }
+header h1 { font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: .04em; margin: 0; text-transform: uppercase; }
+header h1 span { color: var(--accent); }
+header p { margin: 0; color: var(--muted); font-size: 13px; }
+
+main { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr); gap: 20px; padding: 12px 24px 28px; align-items: start; }
+@media (max-width: 960px) { main { grid-template-columns: minmax(0, 1fr); padding: 12px 16px 24px; } header { padding: 14px 16px 4px; } }
+
+.left { position: sticky; top: 10px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 960px) { .left { position: static; } }
+
+.preview { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #000; touch-action: none; }
+.preview canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+.preview:fullscreen { aspect-ratio: auto; width: 100vw; height: 100vh; border: 0; border-radius: 0; }
+.preview.locked canvas { cursor: none; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-wrap: wrap; }
+.seg button { background: transparent; border: 0; padding: 6px 10px; cursor: pointer; color: var(--muted); font-size: 13px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--line); color: var(--text); }
+.group-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.tool-set { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tool-set.end { margin-left: auto; }
+
+.btn { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 13px; font-weight: 500; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.card h2 { font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.card h2 small { font-family: var(--body); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); font-size: 12px; }
+
+.code-row { display: flex; gap: 8px; align-items: stretch; }
+.code { flex: 1; min-width: 0; font-family: var(--mono); font-size: 13px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; overflow-x: auto; white-space: nowrap; user-select: all; }
+.import-row { display: flex; gap: 8px; margin-top: 10px; }
+.import-row input, .save-row input, .preset-tools input { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; font-size: 13px; }
+.import-row input { font-family: var(--mono); }
+.msg { font-size: 12px; min-height: 16px; margin-top: 6px; color: var(--muted); }
+.msg.err { color: var(--danger); }
+.msg.ok { color: var(--accent); }
+
+.right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.preset-tools { display: flex; gap: 8px; margin-bottom: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.chip { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.chip:hover { border-color: var(--muted); }
+.presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; max-height: 392px; overflow-y: auto; padding: 2px 4px 2px 2px; }
+.preset { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; line-height: 1.25; color: var(--muted); text-align: center; min-width: 0; }
+.preset:hover { border-color: var(--muted); color: var(--text); }
+.preset.active { border-color: var(--accent); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.preset canvas { width: 60px; height: 60px; border-radius: 4px; }
+.preset span { overflow-wrap: anywhere; }
+.preset-count { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+.swatches { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; align-items: center; }
+.sw { width: 28px; height: 28px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.4); }
+.sw[aria-pressed="true"] { border-color: var(--text); outline: 2px solid var(--accent); outline-offset: 1px; }
+.custom-color { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-left: 4px; }
+.custom-color input[type=color] { width: 34px; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 0; cursor: pointer; }
+.custom-color input[type=text] { width: 82px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; font-family: var(--mono); font-size: 12px; text-transform: uppercase; }
+
+.row { display: grid; grid-template-columns: 128px minmax(0, 1fr) 52px; gap: 10px; align-items: center; padding: 5px 0; }
+.row label { font-size: 13px; }
+.row.disabled, .toggle-row.disabled { opacity: .4; }
+.row input[type=range] { width: 100%; accent-color: var(--accent); }
+.row input[type=number] { width: 52px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 5px; font-family: var(--mono); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 13px; gap: 10px; }
+.switch { position: relative; width: 38px; height: 22px; flex: none; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.switch span { position: absolute; inset: 0; background: var(--line); border-radius: 22px; transition: background .15s; pointer-events: none; }
+.switch span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--text); transition: transform .15s; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(16px); background: var(--accent-ink); }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.save-row { display: flex; gap: 8px; }
+.saved-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.saved-list li { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.saved-list canvas { width: 36px; height: 36px; border-radius: 4px; flex: none; }
+.saved-list .name { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.saved-list .btn { padding: 4px 9px; font-size: 12px; }
+.empty { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+.howto { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin: 0; }
+.howto b { color: var(--text); font-weight: 500; }
+.fan-note { margin:0; padding: 0 24px 24px; color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .switch span, .switch span::after { transition: none; } }
+</style>
+<style>
+.ui-guide{max-width:1120px;margin:0 auto;padding:40px 20px 8px;color:#e7ebf0;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;line-height:1.6;user-select:text;-webkit-user-select:text}
+.ui-guide h2{font-family:'Chakra Petch','Segoe UI',sans-serif;font-weight:700;font-size:22px;margin:0 0 12px;color:#e7ebf0;text-transform:none;letter-spacing:-.01em}
+.ui-guide p,.ui-guide li{color:#e7ebf0;opacity:.88;max-width:78ch;margin:0}
+.ui-guide ol{margin:0 0 28px;padding-left:22px;display:grid;gap:6px}
+.ui-guide details{border-top:1px solid #2a3340;padding:12px 0}
+.ui-guide details:last-of-type{border-bottom:1px solid #2a3340}
+.ui-guide summary{cursor:pointer;font-weight:600}
+.ui-guide details p{margin-top:6px}
+.ui-guide .ui-note{font-size:13px;color:#8b96a6;opacity:1;margin-top:16px}
+.ui-foot{margin:28px auto 0;max-width:1120px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4427223480429053"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+  <h1>Crosshair <span>Lab</span></h1>
+  <p>Test a crosshair in a live firing range, then copy the profile code into Valorant.</p>
+</header>
+
+<main>
+  <section class="left">
+    <div class="preview" id="previewWrap"><canvas id="preview" tabindex="0" aria-label="First-person firing range. Click to aim and shoot."></canvas></div>
+
+    <div class="toolbar">
+      <div class="tool-set">
+        <span class="group-label">Map</span>
+        <div class="seg" id="mapSeg">
+          <button data-v="sunbaked" aria-pressed="true">Sunbaked</button>
+          <button data-v="neon">Neon Alley</button>
+          <button data-v="frost">Frost Yard</button>
+          <button data-v="jungle">Jungle Ruins</button>
+          <button data-v="range">Range</button>
+        </div>
+      </div>
+      <div class="tool-set">
+        <span class="group-label">Zoom</span>
+        <div class="seg" id="zoomSeg">
+          <button data-v="1" aria-pressed="true">1×</button>
+          <button data-v="1.5">1.5×</button>
+          <button data-v="2">2×</button>
+          <button data-v="3">3×</button>
+        </div>
+      </div>
+      <div class="tool-set end">
+        <button class="btn" id="fireBtn" title="Hold to spray">Fire</button>
+        <button class="btn" id="moveBtn" aria-pressed="false" title="Shows movement error">Moving</button>
+        <button class="btn" id="soundBtn" aria-pressed="false">Sound</button>
+        <button class="btn primary" id="fsBtn" title="Fullscreen shows the crosshair at true in-game size on a 1080p screen">Fullscreen</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Profile code <small>Settings → Crosshair → Import Profile Code</small></h2>
+      <div class="code-row">
+        <div class="code" id="code" tabindex="0"></div>
+        <button class="btn primary" id="copyBtn">Copy</button>
+      </div>
+      <div class="import-row">
+        <input id="importInput" placeholder="Paste a profile code to load it" aria-label="Profile code to import" autocomplete="off" spellcheck="false">
+        <button class="btn" id="importBtn">Load code</button>
+      </div>
+      <div class="msg" id="codeMsg"></div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="card">
+      <h2>Presets <small id="presetHeadCount">200 crosshairs</small></h2>
+      <div class="preset-tools">
+        <input id="presetSearch" placeholder="Search presets" aria-label="Search presets" autocomplete="off">
+        <button class="btn" id="randomBtn">Surprise me</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="presets" id="presets"></div>
+      <div class="preset-count" id="presetCount"></div>
+    </div>
+
+    <div class="card">
+      <h2>Color &amp; outlines</h2>
+      <div class="swatches" id="swatches"></div>
+      <div id="mainFields"></div>
+    </div>
+
+    <div class="card"><h2>Center dot</h2><div id="dotFields"></div></div>
+    <div class="card"><h2>Inner lines</h2><div id="innerFields"></div></div>
+    <div class="card"><h2>Outer lines</h2><div id="outerFields"></div></div>
+
+    <div class="card">
+      <h2>My crosshairs <small>Saved in this browser</small></h2>
+      <form class="save-row" id="saveForm">
+        <input id="saveName" placeholder="Name this crosshair" aria-label="Crosshair name" maxlength="40">
+        <button class="btn" type="submit">Save</button>
+      </form>
+      <ul class="saved-list" id="savedList"></ul>
+    </div>
+
+    <div class="card">
+      <h2>How to use</h2>
+      <p class="howto"><b>Range controls:</b> click the scene to grab the mouse, then move to aim, click to shoot, hold to spray, WASD to move, R to reload, Esc to let go. If your browser won't grab the mouse, drag on the scene to aim and shoot.<br><br><b>In game:</b> Settings → Crosshair, pick a profile, click <b>Import Profile Code</b> and paste. Fullscreen on a 1080p monitor shows the crosshair at its real in-game size.</p>
+    </div>
+  </section>
+</main>
+<p class="fan-note">Unofficial fan tool. Not affiliated with or endorsed by Riot Games. Maps and characters here are original.</p>
+<section class="ui-guide" id="guide" aria-label="How it works">
+  <h2>How it works</h2>
+  <p style="margin-bottom:14px">Crosshair Lab is a free, unofficial crosshair tester for Valorant. Design a crosshair or pick one of 200 presets, then try it in a live 3D firing range on different maps, while moving, firing and zoomed in. When it feels right, copy the profile code and import it in the game. Your favourites are saved in your browser.</p>
+  <ol><li>Pick a preset or paste a profile code with Load code.</li><li>Change colour, outlines, centre dot and inner and outer lines until you like it.</li><li>Click the range to aim with your mouse, click to shoot, WASD to move and Esc to let go.</li><li>Press Copy, then in Valorant go to Settings → Crosshair → Import Profile Code and paste it.</li></ol>
+  <h2>Questions</h2>
+  <details><summary>Is this made by Riot Games?</summary><p>No. It&#x27;s an unofficial fan tool and is not affiliated with or endorsed by Riot Games. Maps and characters are original.</p></details><details><summary>Will the code work in the game?</summary><p>Yes, it uses the same profile code format as Valorant&#x27;s Import Profile Code. Some brand-new game options may not be supported yet.</p></details><details><summary>Why can&#x27;t I aim with the mouse?</summary><p>Some browsers block mouse capture. Drag on the scene to aim and shoot instead.</p></details><details><summary>Where are my saved crosshairs?</summary><p>In this browser only. Clearing your browser data removes them, so copy the codes you want to keep.</p></details>
+  <p class="ui-note">Unofficial fan tool. Not affiliated with or endorsed by Riot Games. Valorant is a trademark of Riot Games, Inc.</p>
+</section>
+<footer class="ui-foot">
+  <div class="ui-foot-in">
+    <a class="ui-foot-brand" href="https://useful-indeed.com" title="More small, free tools on useful-indeed"><img src="useful-indeed/logo.svg" alt="useful-indeed logo" width="22" height="22"><span>© <span data-ui-year>2026</span> <b>useful-indeed</b></span></a>
+    <nav class="ui-foot-nav" aria-label="Site"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></nav>
+    <button type="button" class="ui-foot-ver" data-ui-ver>v1.0 · Version log</button>
+  </div>
+</footer>
+<script src="useful-indeed/badge.js" defer></script>
+
+
+<script>
+/* ================= crosshair model ================= */
+const COLORS = [
+  ['White','FFFFFF'],['Green','00FF00'],['Yellow Green','7FFF00'],['Green Yellow','DFFF00'],
+  ['Yellow','FFFF00'],['Cyan','00FFFF'],['Pink','FF00FF'],['Red','FF0000']
+];
+const DEFAULTS = {
+  c:0, u:'FFFFFF', h:1, t:1, o:0.5, d:0, z:2, a:1,
+  '0b':1,'0t':2,'0l':6,'0g':0,'0v':6,'0o':3,'0a':0.8,'0m':0,'0f':1,
+  '1b':1,'1t':2,'1l':2,'1g':0,'1v':2,'1o':10,'1a':0.35,'1m':1,'1f':1
+};
+const PBASE = {...DEFAULTS, '0a':1, '0f':0, '1b':0, '1m':0, '1f':0, '1a':0.6, '1o':8};
+const ORDER = ['c','u','h','t','o','d','z','a','0b','0t','0l','0g','0v','0o','0a','0m','0f','1b','1t','1l','1g','1v','1o','1a','1m','1f'];
+
+function lineFields(p) {
+  return [
+    {k:p+'b', label:'Show lines', type:'bool'},
+    {k:p+'a', label:'Opacity', type:'range', min:0, max:1, step:0.01, dep:p+'b'},
+    {k:p+'l', label:'Length', type:'range', min:0, max:20, step:1, dep:p+'b'},
+    {k:p+'g', label:'Separate vertical length', type:'bool', dep:p+'b'},
+    {k:p+'v', label:'Vertical length', type:'range', min:0, max:20, step:1, dep:p+'g', dep2:p+'b'},
+    {k:p+'t', label:'Thickness', type:'range', min:0, max:10, step:1, dep:p+'b'},
+    {k:p+'o', label:'Offset', type:'range', min:0, max:40, step:1, dep:p+'b'},
+    {k:p+'m', label:'Movement error', type:'bool', dep:p+'b'},
+    {k:p+'f', label:'Firing error', type:'bool', dep:p+'b'}
+  ];
+}
+const FIELDS = {
+  mainFields: [
+    {k:'h', label:'Outlines', type:'bool'},
+    {k:'o', label:'Outline opacity', type:'range', min:0, max:1, step:0.01, dep:'h'},
+    {k:'t', label:'Outline thickness', type:'range', min:1, max:6, step:1, dep:'h'}
+  ],
+  dotFields: [
+    {k:'d', label:'Show center dot', type:'bool'},
+    {k:'a', label:'Opacity', type:'range', min:0, max:1, step:0.01, dep:'d'},
+    {k:'z', label:'Thickness', type:'range', min:1, max:6, step:1, dep:'d'}
+  ],
+  innerFields: lineFields('0'),
+  outerFields: lineFields('1')
+};
+const ALL_FIELDS = Object.values(FIELDS).flat();
+
+const fmt = v => String(Number(Number(v).toFixed(3)));
+function genCode(s) {
+  const out = ['0','P'];
+  for (const k of ORDER) {
+    if (k === 'u') { if (s.c === 8) out.push('u', s.u.toUpperCase() + 'FF'); continue; }
+    if (k[1] === 'v' && !s[k[0]+'g']) continue;
+    out.push(k, fmt(s[k]));
+  }
+  return out.join(';');
+}
+function clampState(s) {
+  for (const f of ALL_FIELDS) {
+    if (f.type === 'bool') s[f.k] = s[f.k] ? 1 : 0;
+    else s[f.k] = Math.min(f.max, Math.max(f.min, Number(s[f.k]) || 0));
+  }
+  s.c = Math.min(8, Math.max(0, Math.round(s.c)));
+  if (!/^[0-9A-F]{6}$/i.test(s.u)) s.u = 'FFFFFF';
+  s.u = s.u.toUpperCase();
+  return s;
+}
+function parseCode(code, base = DEFAULTS) {
+  const toks = code.trim().split(';').map(x => x.trim());
+  const pi = toks.indexOf('P');
+  if (pi < 0) throw new Error('No primary crosshair section found. A profile code contains ";P;".');
+  const s = {...base};
+  const sawV = {0:false, 1:false};
+  for (let i = pi + 1; i < toks.length;) {
+    const k = toks[i];
+    if (k === 'A' || k === 'S' || k === 'P') break;
+    const v = toks[i + 1];
+    if (v === undefined) break;
+    i += 2;
+    if (k === 'u') { s.u = v.replace('#','').slice(0, 6); continue; }
+    if (k in DEFAULTS) {
+      const n = parseFloat(v);
+      if (!isNaN(n)) s[k] = n;
+      if (k === '0v') sawV[0] = true;
+      if (k === '1v') sawV[1] = true;
+    }
+  }
+  if (!sawV[0]) s['0v'] = s['0l'];
+  if (!sawV[1]) s['1v'] = s['1l'];
+  return clampState(s);
+}
+
+/* ================= 200 presets ================= */
+const PRESET_SRC = {
+'Dots': `Period.|c;5;d;1;z;2;0b;0
+Full Stop|d;1;z;3;0b;0
+Mole on the Map|c;7;d;1;z;2;0b;0
+Pixel Pebble|c;1;d;1;z;1;0b;0
+Lonely Planet|c;8;u;4FC3F7;d;1;z;4;0b;0
+Sesame Seed|c;4;d;1;z;1;h;0;0b;0
+Laser Pointer|c;7;d;1;z;2;h;0;0b;0
+Cat Toy|c;7;d;1;z;3;h;0;0b;0
+Dot Com Bubble|c;5;d;1;z;6;a;0.5;0b;0
+Ghost Dot|d;1;z;3;a;0.45;h;0;0b;0
+Pupil|d;1;z;4;t;2;o;1;0b;0
+Ladybug|c;7;d;1;z;4;o;1;0b;0
+Firefly|c;3;d;1;z;2;h;0;0b;0
+Sniper's Wink|c;6;d;1;z;1;o;1;0b;0
+Moon Pie|c;8;u;FFE9A8;d;1;z;5;o;0.6;0b;0
+Gumball|c;6;d;1;z;5;o;0.8;0b;0
+Tic|c;1;d;1;z;2;o;0.8;0b;0
+One-Dot Wonder|d;1;z;2;h;0;0b;0
+Eclipse|c;8;u;FFB300;d;1;z;6;t;2;o;1;0b;0
+Pinhead|c;5;d;1;z;3;o;0.3;0b;0`,
+'Classic': `Old Reliable|0t;2;0l;4;0o;2
+Factory Fresh|c;1;0t;2;0l;5;0o;3
+Cyan Standard|c;5;0t;2;0l;4;0o;2;h;0
+Textbook|0t;1;0l;5;0o;3
+Office Hours|c;4;0t;2;0l;4;0o;3
+Taco Tuesday|c;1;0t;1;0l;4;0o;2;h;0
+Clean Desk|c;5;0t;1;0l;3;0o;2;h;0
+Medium Rare|c;7;0t;2;0l;4;0o;2
+Steady Hands|c;3;0t;2;0l;3;0o;2;o;0.8
+Vanilla Bean|0t;2;0l;3;0o;3;o;1
+Commuter|c;2;0t;1;0l;4;0o;3;h;0
+Plain Tee|0t;1;0l;3;0o;2;h;0
+Back to Basics|0a;0.8;0f;1;1b;1;1a;0.35;1m;1;1f;1;1l;2;1o;10;0l;6;0o;3
+Bread and Butter|c;4;0t;2;0l;5;0o;2;h;0
+Spreadsheet Cell|c;1;0t;2;0l;4;0o;4;o;0.5
+Daily Driver|c;5;0t;2;0l;4;0o;3;o;0.7
+Muscle Memory|0t;2;0l;4;0o;1
+Comfort Food|c;6;0t;2;0l;4;0o;2;h;0
+Coffee First|c;8;u;C8A27A;0t;2;0l;4;0o;2;o;1
+Night Shift|c;8;u;9AD0FF;0t;1;0l;4;0o;3;o;0.6`,
+'Plus': `Swiss Army|c;7;0t;2;0l;3;0o;0;o;1
+First Aid|0t;3;0l;3;0o;0;o;1
+Plus One|c;1;0t;2;0l;3;0o;0;h;0
+Positive Vibes|c;4;0t;2;0l;2;0o;0
+Hospital Sign|c;1;0t;4;0l;3;0o;0;o;0.8
+Tiny Chapel|c;8;u;FFD580;0t;1;0l;3;0g;1;0v;5;0o;0
+Math Class|0t;1;0l;4;0o;0;h;0
+Addition|c;5;0t;1;0l;3;0o;0;o;0.5
+Health Pack|c;7;0t;3;0l;2;0o;0;o;1
+Crossroads|0t;2;0l;5;0o;0;o;1
+Sewing Pin|c;6;0t;1;0l;2;0o;0
+Compass Rose|c;8;u;FFCC66;0t;1;0l;6;0o;0;o;0.7
+Pharmacy|c;1;0t;3;0l;3;0o;0;h;0
+Brick Plus|c;8;u;D9704A;0t;3;0l;3;0o;0;o;1
+Bonus Round|c;4;0t;2;0l;4;0o;0;o;0.6
+Tight Hug|c;5;0t;2;0l;2;0o;0;h;0
+Mini Plus|0t;1;0l;2;0o;0;o;1
+Totem|0t;2;0l;2;0g;1;0v;5;0o;0
+Sparkle|c;8;u;FFF4B0;0t;1;0l;4;0o;0;h;0;1b;1;1t;1;1l;1;1o;6;1a;0.6
+Cyber Plus|c;8;u;00FFC3;0t;2;0l;3;0o;0;o;1`,
+'Wide': `Social Distancing|0t;2;0l;3;0o;8
+Personal Space|c;5;0t;1;0l;4;0o;6;h;0
+Long Distance Relationship|c;6;0t;1;0l;3;0o;12;d;1;z;2
+Elbow Room|c;4;0t;2;0l;3;0o;5
+Open Floor Plan|c;1;0t;2;0l;6;0o;7;h;0
+Airport Gate|0t;1;0l;8;0o;10;d;1;z;2
+Deep Breath|c;5;0t;2;0l;4;0o;9;d;1;z;2;h;0
+Ceasefire|0t;1;0l;5;0o;14;d;1;z;1
+Introvert|c;8;u;B39DDB;0t;1;0l;3;0o;10;d;1;z;2;h;0
+Wide Load|c;4;0t;3;0l;6;0o;8;o;1
+Stadium Seats|0t;2;0l;10;0o;12;o;0.5
+Rubber Band|c;1;0t;1;0l;4;0o;6;0f;1;0m;1
+Breathing Room|0t;2;0l;3;0o;6;d;1;z;2
+Moat|c;5;0t;2;0l;2;0o;7;d;1;z;3
+The Gap Year|c;7;0t;1;0l;2;0o;16;d;1;z;2;h;0
+Radar Lock|c;1;0t;1;0l;3;0o;5;1b;1;1t;1;1l;3;1o;14;1a;0.6
+Shy Lines|0t;1;0l;2;0o;9;d;1;z;2;0a;0.5;h;0
+Landing Strip|c;8;u;FFB347;0t;2;0l;8;0g;1;0v;2;0o;8
+Horizon|c;5;0t;1;0l;10;0g;1;0v;0;0o;4
+Parking Lot|c;4;0t;3;0l;3;0o;10;o;1`,
+'Outlined': `Black Tie|0t;2;0l;4;0o;2;t;2;o;1
+Comic Book|c;4;0t;2;0l;4;0o;2;t;2;o;1
+Sticker|0t;3;0l;3;0o;2;t;2;o;1
+Stained Glass|c;6;0t;2;0l;4;0o;2;t;3;o;1
+Bold Statement|c;7;0t;3;0l;4;0o;2;t;2;o;1
+Saturday Cartoon|c;5;0t;2;0l;5;0o;2;t;2;o;1
+Coloring Book|0t;2;0l;4;0o;3;o;1
+Eyeliner|c;6;0t;1;0l;5;0o;2;o;1
+Tuxedo Dot|d;1;z;2;t;3;o;1;0b;0
+Panda|d;1;z;4;t;2;o;1;0t;2;0l;3;0o;4
+Ink Bleed|c;8;u;E6E6E6;t;4;o;0.8;0t;2;0l;3;0o;3
+Lead Pencil|c;8;u;C0C0C0;0t;1;0l;6;0o;2;o;1
+Thick Frame|c;4;0t;2;0l;3;0o;3;t;3;o;0.9
+Highlighter|c;3;0t;3;0l;4;0o;2;o;1
+Woodcut|c;8;u;F2D0A4;0t;2;0l;4;0o;2;t;2;o;1
+Shadow Puppet|0t;2;0l;4;0o;2;t;4;o;0.6
+Bumper Car|c;7;0t;4;0l;3;0o;3;t;2;o;1
+Lights Out|c;8;u;FF5E9C;0t;2;0l;4;0o;3;t;2;o;1
+Pop Art|c;8;u;FFDD00;d;1;z;3;0t;2;0l;3;0o;4;t;2;o;1
+Glow Stick Hangover|c;2;0t;2;0l;5;0o;3;t;2;o;0.7`,
+'Neon': `Synthwave|c;8;u;FF2BD6;0t;2;0l;4;0o;3;h;0
+Miami Nights|c;8;u;00E5FF;0t;2;0l;5;0o;3;h;0;d;1;z;2
+Toxic Waste|c;8;u;B6FF00;0t;2;0l;4;0o;2;h;0
+Plasma Rifle|c;8;u;7DF9FF;0t;1;0l;4;0o;3;d;1;z;2;h;0;1b;1;1t;1;1l;2;1o;9;1a;0.5
+Arcade Token|c;8;u;FFEA00;0t;2;0l;3;0o;3;h;0
+Bubblegum Rave|c;8;u;FF6EC7;d;1;z;2;0t;1;0l;4;0o;4;h;0
+Ultraviolet|c;8;u;B388FF;0t;2;0l;4;0o;2;h;0
+Glowworm|c;8;u;C6FF00;d;1;z;2;0t;1;0l;2;0o;4;h;0
+Hologram|c;8;u;80FFEA;0t;2;0l;5;0o;3;0a;0.6;h;0
+Electric Lime|c;3;0t;2;0l;4;0o;2;h;0
+Cyber Cat|c;8;u;FF00AA;0t;1;0l;3;0o;2;h;0;d;1;z;1
+Laser Tag|c;7;0t;1;0l;6;0o;3;h;0
+Grid Runner|c;8;u;00F0FF;0t;1;0l;8;0o;4;h;0
+Glitch|c;8;u;FF1744;0t;2;0l;3;0o;2;h;0;1b;1;1t;2;1l;2;1o;7;1a;0.6
+Afterparty|c;6;0t;2;0l;4;0o;3;h;0
+Blacklight|c;8;u;8C52FF;0t;2;0l;5;0o;2;h;0
+Reactor Core|c;8;u;39FF14;d;1;z;3;0t;1;0l;3;0o;5;h;0
+Vaporwave|c;8;u;FFB3FF;0t;1;0l;5;0o;3;h;0
+Ion Trail|c;8;u;00B0FF;0t;2;0l;4;0o;3;h;0
+Night Market|c;8;u;FF9100;0t;2;0l;4;0o;3;h;0;d;1;z;2`,
+'Minimal': `Whisper|0t;1;0l;2;0o;2;h;0;0a;0.7
+Barely There|0t;1;0l;2;0o;3;h;0;0a;0.5
+Four Freckles|0t;1;0l;1;0o;3;h;0
+Minimalist Monk|0t;1;0l;1;0o;2;o;0.5
+Haiku|c;5;0t;1;0l;2;0o;2;h;0
+Small Talk|c;4;0t;1;0l;2;0o;2;h;0
+lowercase|c;1;0t;1;0l;2;0o;1;h;0
+Fine Print|0t;1;0l;3;0o;1;h;0
+Footnote|c;5;0t;1;0l;1;0o;1;h;0
+Hairline|0t;1;0l;4;0o;2;h;0;0a;0.8
+Quiet Car|c;8;u;CFD8DC;0t;1;0l;2;0o;2;h;0
+Japandi|c;8;u;F5F0E6;0t;1;0l;3;0o;3;h;0;d;1;z;1
+Zen Garden|d;1;z;1;0t;1;0l;2;0o;4;h;0
+Paper Cut|0t;1;0l;3;0o;2;o;0.3
+Pinprick|c;7;d;1;z;1;h;0;0b;0
+Morse Dot|c;5;d;1;z;1;h;0;0t;1;0l;1;0o;3
+Ant Trail|c;3;0t;1;0l;1;0o;2;h;0
+Thin Ice|c;8;u;B3E5FC;0t;1;0l;3;0o;2;h;0
+Less Is More|0t;1;0l;2;0o;0;h;0
+Shy Plus|c;5;0t;1;0l;1;0o;0;h;0`,
+'Chunky': `Toy Block|c;4;0t;4;0l;3;0o;3;o;1
+Thicc|0t;4;0l;4;0o;3
+Heavyweight|c;7;0t;5;0l;4;0o;4;o;1
+Brick Wall|c;8;u;E57350;0t;6;0l;3;0o;4;o;1
+Big Mood|c;5;0t;4;0l;5;0o;4
+Chonky Boi|c;4;0t;6;0l;2;0o;5;o;1
+Four Corners|0t;4;0l;4;0o;6
+Domino|d;1;z;6;0t;3;0l;3;0o;6;o;1
+Tank Treads|c;1;0t;6;0l;6;0o;4;o;0.8
+Supply Crate|c;8;u;C68B59;0t;5;0l;4;0o;5;o;1
+Marshmallow|0t;5;0l;2;0o;5;h;0;0a;0.9
+Juggernaut|c;7;0t;8;0l;4;0o;6;o;1
+Pixel Art|c;3;0t;3;0l;3;0o;3;o;1
+Building Blocks|c;5;0t;4;0l;2;0o;4;o;1;d;1;z;4
+Sumo|0t;6;0l;3;0o;3;o;1
+Fat Cat|c;8;u;FFAB40;0t;5;0l;3;0o;4
+Chunky Knit|c;6;0t;4;0l;4;0o;4;o;0.7
+Window Pane|0t;3;0l;6;0o;3;0a;0.5;o;0.5
+Breadbox|c;4;0t;5;0l;5;0o;5;o;1
+Boulder|c;8;u;9E9E9E;0t;6;0l;4;0o;3;o;1`,
+'Art': `Snowflake|c;8;u;E1F5FE;d;1;z;2;0t;1;0l;3;0o;2;1b;1;1t;3;1l;1;1o;7;1a;1;h;0
+Target Practice|c;7;d;1;z;2;0t;1;0l;2;0o;5;1b;1;1t;1;1l;2;1o;10;1a;1
+Bullseye|c;7;d;1;z;3;0t;2;0l;2;0o;6;1b;1;1t;2;1l;2;1o;12;1a;0.7
+Constellation|d;1;z;1;0t;1;0l;1;0o;4;1b;1;1t;1;1l;1;1o;9;1a;0.7;h;0
+Compass Needle|c;7;0t;1;0l;3;0g;1;0v;8;0o;1
+Dragonfly|c;5;0t;1;0l;6;0g;1;0v;2;0o;2;1b;1;1t;1;1l;4;1g;1;1v;1;1o;10;1a;0.6;h;0
+Morse Code|0t;1;0l;2;0o;3;1b;1;1t;1;1l;4;1o;7;1a;1;h;0
+Railroad|c;8;u;BCAAA4;0t;2;0l;8;0g;1;0v;0;0o;3;1b;1;1t;6;1l;1;1g;1;1v;0;1o;6;1a;1
+Barcode|0t;1;0l;2;0g;1;0v;0;0o;2;1b;1;1t;2;1l;2;1g;1;1v;0;1o;6;1a;1
+Totem Pole|c;8;u;FFB74D;0t;2;0l;0;0g;1;0v;3;0o;2;1b;1;1t;2;1l;0;1g;1;1v;3;1o;8;1a;1
+Spirit Level|c;3;0t;1;0l;10;0g;1;0v;0;0o;2;d;1;z;2
+Ladder|c;8;u;D7CCC8;0t;3;0l;0;0g;1;0v;2;0o;2;1b;1;1t;3;1l;0;1g;1;1v;2;1o;6;1a;1
+Shuriken|0t;3;0l;3;0o;1;1b;1;1t;1;1l;3;1o;5;1a;1
+Lighthouse|c;4;d;1;z;3;0t;1;0l;8;0g;1;0v;0;0o;4;0a;0.6;h;0
+Sunrise|c;8;u;FFB300;d;1;z;4;0t;1;0l;2;0o;5;1b;1;1t;1;1l;2;1o;9;1a;0.6;h;0
+Spider Web|0t;1;0l;3;0o;2;1b;1;1t;1;1l;3;1o;8;1a;0.4;d;1;z;1;h;0
+Fishing Line|c;8;u;E0F7FA;0t;1;0l;0;0g;1;0v;12;0o;2;d;1;z;2
+Sniper Scope|0t;1;0l;12;0o;3;o;1;d;1;z;1
+Saturn|c;8;u;FFE0B2;d;1;z;4;0t;1;0l;6;0g;1;0v;0;0o;4
+Origami|0t;3;0l;2;0o;1;1b;1;1t;1;1l;2;1o;6;1a;0.8`,
+'Pinoy': `Sinigang Sour|c;3;0t;2;0l;3;0o;2
+Jeepney Ride|c;8;u;FF5252;d;1;z;2;0t;2;0l;4;0o;3;1b;1;1t;1;1l;2;1o;9;1a;0.8
+Halo-Halo|c;8;u;CE93D8;d;1;z;3;0t;1;0l;3;0o;4
+Tsinelas Toss|c;5;0t;3;0l;4;0o;3;o;1
+Kapeng Barako|c;8;u;A1887F;0t;2;0l;4;0o;2;o;1
+Ube Overload|c;8;u;9C6ADE;0t;2;0l;4;0o;3
+Mango Float|c;8;u;FFCA28;0t;2;0l;3;0o;2
+Calamansi|c;2;d;1;z;3;0b;0
+Banana Ketchup|c;8;u;FF3D00;0t;2;0l;4;0o;3
+Parol|c;4;d;1;z;2;0t;1;0l;3;0o;1;1b;1;1t;1;1l;2;1o;6;1a;0.8
+Taho Morning|c;8;u;F5DEB3;d;1;z;2;0t;1;0l;3;0o;3
+Lechon Crunch|c;8;u;D84315;0t;3;0l;3;0o;3;o;1
+Bahay Kubo|c;8;u;C5E1A5;0t;2;0l;3;0o;0;0g;1;0v;4
+Siopao Center|d;1;z;5;o;0.6;0b;0
+Balut Dare|c;8;u;FFF8E1;d;1;z;3;0t;1;0l;2;0o;5;o;1
+Pancit Long Life|c;4;0t;1;0l;10;0o;2
+Tricycle|c;7;d;1;z;2;0t;2;0l;2;0o;4
+Sampaguita|d;1;z;2;0t;1;0l;2;0o;3;1b;1;1t;2;1l;1;1o;7;1a;1
+Kilig|c;6;d;1;z;2;0t;1;0l;3;0o;3;h;0
+Petsa de Peligro|c;7;0t;1;0l;2;0o;6;d;1;z;1`
+};
+const PRESETS = [];
+for (const [cat, text] of Object.entries(PRESET_SRC)) {
+  text.trim().split('\n').forEach(line => {
+    const [name, frag] = line.split('|');
+    PRESETS.push({name: name.trim(), cat, s: parseCode('0;P;' + frag.trim(), PBASE)});
+  });
+}
+
+let state = {...PRESETS.find(p => p.name === 'Old Reliable').s};
+let activePreset = 'Old Reliable';
+
+/* ================= crosshair drawing ================= */
+const colorHex = s => '#' + (s.c === 8 ? s.u : COLORS[s.c][1]);
+const scratchPool = new Map();
+function getScratch(n) {
+  let c = scratchPool.get(n);
+  if (!c) { c = document.createElement('canvas'); c.width = c.height = n; scratchPool.set(n, c); }
+  return c;
+}
+function extentUnits(s, spIn = 0, spOut = 0) {
+  let e = s.d ? s.z / 2 : 0;
+  [['0', spIn], ['1', spOut]].forEach(([p, sp]) => {
+    if (s[p+'b']) e = Math.max(e, s[p+'o'] + sp + Math.max(s[p+'l'], s[p+'g'] ? s[p+'v'] : 0, s[p+'t']));
+  });
+  return e + (s.h ? s.t : 0) + 1;
+}
+function drawCrosshair(ctx, cx, cy, u, s, spIn = 0, spOut = 0) {
+  const E = Math.ceil(extentUnits(s, spIn, spOut) * u) + 3;
+  const size = 1 << Math.ceil(Math.log2(Math.max(8, 2 * E)));
+  const sc = getScratch(size), sx = sc.getContext('2d'), o = size / 2;
+  const groups = [];
+  if (s.d) { const z = s.z; groups.push({op: s.a, rects: [[-z/2, -z/2, z, z]]}); }
+  [['0', spIn], ['1', spOut]].forEach(([p, sp]) => {
+    const T = s[p+'t'], L = s[p+'l'], V = s[p+'g'] ? s[p+'v'] : L, O = s[p+'o'] + sp;
+    if (!s[p+'b'] || T <= 0) return;
+    const r = [];
+    if (L > 0) r.push([O, -T/2, L, T], [-O - L, -T/2, L, T]);
+    if (V > 0) r.push([-T/2, -O - V, T, V], [-T/2, O, T, V]);
+    if (r.length) groups.push({op: s[p+'a'], rects: r});
+  });
+  const rect = (x, y, w, h, grow) => {
+    const x0 = Math.round(o + (x - grow) * u), y0 = Math.round(o + (y - grow) * u);
+    const x1 = Math.round(o + (x + w + grow) * u), y1 = Math.round(o + (y + h + grow) * u);
+    sx.fillRect(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0));
+  };
+  const dx = Math.round(cx - o), dy = Math.round(cy - o);
+  const composite = a => { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(sc, dx, dy); ctx.restore(); };
+  if (s.h && s.o > 0) {
+    sx.clearRect(0, 0, size, size); sx.fillStyle = '#000';
+    groups.forEach(g => g.rects.forEach(r => rect(...r, s.t)));
+    composite(s.o);
+  }
+  const col = colorHex(s);
+  groups.forEach(g => {
+    sx.clearRect(0, 0, size, size); sx.fillStyle = col;
+    g.rects.forEach(r => rect(...r, 0));
+    composite(g.op);
+  });
+}
+
+/* ================= maps (original environments) ================= */
+const MAPS = {
+  sunbaked: {sky:['#5d9edc','#bfe0f4','#f4e6cc'], far:'#cda97c', farDark:'#b48f62', ground:'#d8b88c', wall:'#e6c79c', wallDark:'#c9a271', side:'#d6b386', sideDark:'#9c7a52', trim:'#8a6544', floor:['#d6b489','#a17a50'], door:['#1c1512','#3b2c21'], crate:'#8d6741', crateTop:'#b28859', crateEdge:'#5c4029', accent:'#2f9e94', accent2:'#d2553b', grime:'#6b4a26', enemy:{suit:'#353a45', jacket:'#4f5a6e', trim:'#e8673c', visor:'#ff4d4d', skin:'#c48a64'}},
+  neon: {sky:['#070a1c','#1a1440','#3a1a52'], far:'#141a34', farDark:'#0d1226', ground:'#1a1d2e', wall:'#2c3048', wallDark:'#1e2134', side:'#262a40', sideDark:'#14172a', trim:'#454b70', floor:['#23273b','#0c0e18'], door:['#04050a','#10132a'], crate:'#3b3653', crateTop:'#4d476a', crateEdge:'#1d1a2c', accent:'#ff2bd6', accent2:'#00e5ff', grime:'#000000', enemy:{suit:'#1b1d27', jacket:'#2b2f42', trim:'#00e5ff', visor:'#00e5ff', skin:'#a8775a'}},
+  frost: {sky:['#8ea7c0','#d7e3ee','#f1f5f8'], far:'#c3d1de', farDark:'#9fb2c4', ground:'#eef3f7', wall:'#f0f3f6', wallDark:'#cdd7e0', side:'#e3e9ef', sideDark:'#aebccb', trim:'#6f8297', floor:['#f6f9fb','#c4d0db'], door:['#26303b','#46525f'], crate:'#5c7084', crateTop:'#f4f7fa', crateEdge:'#394959', accent:'#e04848', accent2:'#ffb300', grime:'#5a6b7d', enemy:{suit:'#2f3640', jacket:'#7b4a3a', trim:'#ffb300', visor:'#ffb300', skin:'#d29a76'}},
+  jungle: {sky:['#7ab899','#cfe8d3','#eef6e6'], far:'#3e6c47', farDark:'#2c5235', ground:'#55663e', wall:'#959b7d', wallDark:'#717a5d', side:'#858c6f', sideDark:'#5a6149', trim:'#4c533c', floor:['#76815a','#3d472c'], door:['#12180e','#26301b'], crate:'#6d5337', crateTop:'#8a6a45', crateEdge:'#3f2e1d', accent:'#d9a441', accent2:'#2f7a3b', grime:'#2c3a1d', enemy:{suit:'#2d3324', jacket:'#5b3f6e', trim:'#b6ff3b', visor:'#b6ff3b', skin:'#8f5e44'}},
+  range: {sky:['#4a5059','#6c737c','#8a9098'], far:'#7d848c', farDark:'#666d75', ground:'#6a7078', wall:'#c3c7cd', wallDark:'#a3a8af', side:'#b2b7be', sideDark:'#8b9098', trim:'#5b6169', floor:['#7a8088','#474c53'], door:['#272b31','#40454c'], crate:'#4d545d', crateTop:'#666e78', crateEdge:'#2e3339', accent:'#ffa23d', accent2:'#ffffff', grime:'#2e3237', enemy:{suit:'#3a3f47', jacket:'#5e6672', trim:'#ffa23d', visor:'#ffa23d', skin:'#b98260'}}
+};
+
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+
+const VP = {x: 0.5, y: 0.42};
+const persp = (fx, fyBack, fxBack) => VP.y + (fyBack - VP.y) * (fx - VP.x) / (fxBack - VP.x);
+const BACK = {x0: 0.28, x1: 0.72, top: 0.22, bottom: 0.6};
+const DOOR = {x0: 0.445, x1: 0.555, top: 0.355};
+const RW = {backTop: 0.47};
+
+function drawWorld(c, w, h, key) {
+  const m = MAPS[key], r = rng(11);
+  const X = f => f * w, Y = f => f * h;
+  const poly = (pts, fill) => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y))); c.closePath(); c.fillStyle = fill; c.fill(); };
+  const lg = (x0, y0, x1, y1, stops) => { const g = c.createLinearGradient(X(x0), Y(y0), X(x1), Y(y1)); stops.forEach((s, i) => g.addColorStop(stops.length === 1 ? 0 : i / (stops.length - 1), s)); return g; };
+  const line = (x0, y0, x1, y1, col, lw) => { c.strokeStyle = col; c.lineWidth = lw * h / 1000; c.beginPath(); c.moveTo(X(x0), Y(y0)); c.lineTo(X(x1), Y(y1)); c.stroke(); };
+  const glow = (fn, col, blur) => { c.save(); c.shadowColor = col; c.shadowBlur = blur * h / 1000; fn(); c.restore(); };
+
+  const lwTop = persp(0, BACK.top, BACK.x0), lwBot = persp(0, BACK.bottom, BACK.x0);
+  const rwTopNear = persp(1, RW.backTop, BACK.x1), rwBotNear = persp(1, BACK.bottom, BACK.x1);
+
+  // sky or ceiling
+  c.fillStyle = lg(0, 0, 0, 0.6, m.sky); c.fillRect(0, 0, w, h);
+  if (key === 'sunbaked') {
+    const sg = c.createRadialGradient(X(0.15), Y(0.02), 0, X(0.15), Y(0.02), Y(0.5));
+    sg.addColorStop(0, 'rgba(255,248,220,.9)'); sg.addColorStop(1, 'rgba(255,248,220,0)');
+    c.fillStyle = sg; c.fillRect(0, 0, w, h);
+  }
+  if (key === 'range') {
+    for (let i = -4; i <= 4; i++) {
+      const xb = 0.5 + i * 0.06;
+      const xn = VP.x + (xb - VP.x) * (0 - VP.y) / (BACK.top - VP.y);
+      line(xb, BACK.top, xn, 0, 'rgba(0,0,0,.18)', 2);
+    }
+    [0.05, 0.12].forEach(y => poly([[0.3, y + 0.02], [0.7, y + 0.02], [0.66, y + 0.04], [0.34, y + 0.04]], 'rgba(255,255,240,.85)'));
+  }
+
+  // far scenery
+  c.fillStyle = m.ground; c.fillRect(0, Y(0.43), w, Y(0.2));
+  if (key === 'sunbaked') {
+    c.fillStyle = m.far;
+    [[0.35, 0.22, 0.05], [0.6, 0.225, 0.07], [0.86, 0.43, 0.05]].forEach(([x, y, rr]) => { c.beginPath(); c.arc(X(x), Y(y), Y(rr), Math.PI, 0); c.fill(); });
+    c.fillRect(X(0.8), Y(0.32), X(0.08), Y(0.12)); c.fillRect(X(0.9), Y(0.36), X(0.1), Y(0.08));
+    c.fillStyle = m.farDark; c.fillRect(X(0.83), Y(0.35), X(0.012), Y(0.03)); c.fillRect(X(0.855), Y(0.35), X(0.012), Y(0.03));
+    c.fillRect(X(0.48), Y(0.14), X(0.025), Y(0.1));
+    c.beginPath(); c.arc(X(0.4925), Y(0.14), X(0.0125), Math.PI, 0); c.fill();
+  } else if (key === 'neon') {
+    for (let i = 0; i < 22; i++) {
+      const x = r() * 1.05 - 0.03, bw = 0.04 + r() * 0.07, top = 0.04 + r() * 0.3;
+      c.fillStyle = i % 2 ? m.far : m.farDark; c.fillRect(X(x), Y(top), X(bw), Y(0.45 - top));
+      for (let k = 0; k < 14; k++) {
+        if (r() < 0.45) continue;
+        c.fillStyle = ['rgba(255,214,120,.7)','rgba(0,229,255,.55)','rgba(255,43,214,.5)'][Math.floor(r() * 3)];
+        c.fillRect(X(x + 0.006 + r() * (bw - 0.014)), Y(top + 0.01 + r() * (0.42 - top)), X(0.006), Y(0.008));
+      }
+    }
+  } else if (key === 'frost') {
+    poly([[0, 0.43], [0.12, 0.2], [0.24, 0.32], [0.38, 0.12], [0.52, 0.3], [0.66, 0.16], [0.82, 0.3], [1, 0.18], [1, 0.43]], m.farDark);
+    poly([[0.12, 0.2], [0.16, 0.25], [0.1, 0.24]], '#ffffff');
+    poly([[0.38, 0.12], [0.43, 0.19], [0.33, 0.18]], '#ffffff');
+    poly([[0.66, 0.16], [0.71, 0.22], [0.62, 0.21]], '#ffffff');
+    poly([[1, 0.18], [1, 0.25], [0.95, 0.23]], '#ffffff');
+  } else if (key === 'jungle') {
+    for (let i = 0; i < 40; i++) {
+      c.fillStyle = i % 3 ? m.far : m.farDark;
+      c.beginPath(); c.arc(X(r()), Y(0.12 + r() * 0.3), Y(0.04 + r() * 0.07), 0, Math.PI * 2); c.fill();
+    }
+    poly([[0.84, 0.43], [0.9, 0.24], [0.96, 0.43]], '#6f775c');
+    poly([[0.875, 0.3], [0.925, 0.3], [0.94, 0.36], [0.86, 0.36]], '#5e664d');
+  } else if (key === 'range') {
+    c.fillStyle = m.far; c.fillRect(0, Y(0.2), w, Y(0.25));
+  }
+
+  // back wall
+  poly([[BACK.x0, BACK.top], [BACK.x1, BACK.top], [BACK.x1, BACK.bottom], [BACK.x0, BACK.bottom]], lg(0, BACK.top, 0, BACK.bottom, [m.wall, m.wallDark]));
+  for (let y = BACK.top + 0.04, row = 0; y < BACK.bottom; y += 0.04, row++) {
+    line(BACK.x0, y, BACK.x1, y, 'rgba(0,0,0,.07)', 1.5);
+    for (let x = BACK.x0 + (row % 2 ? 0.03 : 0.06); x < BACK.x1; x += 0.06) line(x, y - 0.04, x, y, 'rgba(0,0,0,.05)', 1.5);
+  }
+  poly([[BACK.x0, BACK.top - 0.012], [BACK.x1, BACK.top - 0.012], [BACK.x1, BACK.top + 0.004], [BACK.x0, BACK.top + 0.004]], m.trim);
+  // door
+  poly([[DOOR.x0 - 0.012, DOOR.top - 0.016], [DOOR.x1 + 0.012, DOOR.top - 0.016], [DOOR.x1 + 0.012, BACK.bottom], [DOOR.x0 - 0.012, BACK.bottom]], m.trim);
+  poly([[DOOR.x0, DOOR.top], [DOOR.x1, DOOR.top], [DOOR.x1, BACK.bottom], [DOOR.x0, BACK.bottom]], lg(0, DOOR.top, 0, BACK.bottom, m.door));
+  // wall-specific details
+  if (key === 'range') {
+    c.fillStyle = m.trim; c.font = `600 ${Y(0.028)}px "Chakra Petch", sans-serif`; c.textAlign = 'center';
+    c.fillText('25 M', X(0.36), Y(0.3)); c.fillText('25 M', X(0.64), Y(0.3));
+    [[0.35, 0.42], [0.65, 0.42]].forEach(([x, y]) => {
+      [0.05, 0.035, 0.02, 0.008].forEach((rr, i) => { c.fillStyle = i % 2 ? '#f4f4f4' : '#2d3137'; c.beginPath(); c.arc(X(x), Y(y), Y(rr), 0, Math.PI * 2); c.fill(); });
+    });
+  }
+  if (key === 'neon') {
+    glow(() => { c.strokeStyle = m.accent2; c.lineWidth = Y(0.006); c.strokeRect(X(0.43), Y(0.27), X(0.14), Y(0.045)); }, m.accent2, 30);
+    c.fillStyle = m.accent2; c.font = `700 ${Y(0.03)}px "Chakra Petch", sans-serif`; c.textAlign = 'center';
+    glow(() => c.fillText('OPEN 24H', X(0.5), Y(0.303)), m.accent2, 20);
+  }
+  if (key === 'sunbaked') {
+    poly([[0.31, 0.3], [0.38, 0.3], [0.38, 0.4], [0.31, 0.4]], '#5a4632');
+    poly([[0.62, 0.3], [0.69, 0.3], [0.69, 0.4], [0.62, 0.4]], '#5a4632');
+    poly([[0.305, 0.295], [0.385, 0.295], [0.39, 0.315], [0.3, 0.315]], m.accent);
+    poly([[0.615, 0.295], [0.695, 0.295], [0.7, 0.315], [0.61, 0.315]], m.accent);
+  }
+
+  // right low wall (cover) and left tall wall
+  poly([[1, rwTopNear], [BACK.x1, RW.backTop], [BACK.x1, BACK.bottom], [1, rwBotNear]], lg(BACK.x1, 0, 1, 0, [m.side, m.sideDark]));
+  poly([[BACK.x1, RW.backTop - 0.008], [1, rwTopNear - 0.02], [1, rwTopNear], [BACK.x1, RW.backTop]], m.wall);
+  poly([[0, lwTop], [BACK.x0, BACK.top], [BACK.x0, BACK.bottom], [0, lwBot]], lg(0, 0, BACK.x0, 0, [m.sideDark, m.side]));
+  for (let yb = BACK.top + 0.04; yb < BACK.bottom; yb += 0.04) line(BACK.x0, yb, 0, persp(0, yb, BACK.x0), 'rgba(0,0,0,.07)', 1.5);
+  line(BACK.x0, BACK.top, BACK.x0, BACK.bottom, 'rgba(0,0,0,.25)', 2);
+
+  if (key === 'sunbaked') {
+    // striped awning on left wall
+    for (let i = 0; i < 6; i++) {
+      const xa = BACK.x0 - i * 0.045, xb = xa - 0.045;
+      const ya = persp(xa, 0.3, BACK.x0), yb = persp(xb, 0.3, BACK.x0);
+      poly([[xa, ya], [xb, yb], [xb, yb + 0.06 + i * 0.012], [xa, ya + 0.06 + (i - 1) * 0.012]], i % 2 ? '#f3e9d6' : m.accent2);
+    }
+  }
+  if (key === 'neon') {
+    glow(() => {
+      c.strokeStyle = m.accent; c.lineWidth = Y(0.008);
+      c.beginPath(); c.moveTo(X(0.06), Y(persp(0.06, 0.3, BACK.x0))); c.lineTo(X(0.2), Y(persp(0.2, 0.3, BACK.x0)));
+      c.lineTo(X(0.2), Y(persp(0.2, 0.38, BACK.x0))); c.lineTo(X(0.06), Y(persp(0.06, 0.38, BACK.x0))); c.closePath(); c.stroke();
+    }, m.accent, 40);
+    // string lights
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, x = BACK.x0 + (1 - BACK.x0) * t * 0.95, y = 0.2 + Math.sin(t * Math.PI) * 0.06;
+      c.fillStyle = ['#ffd36e', '#ff2bd6', '#00e5ff'][i % 3];
+      glow(() => { c.beginPath(); c.arc(X(x), Y(y), Y(0.004), 0, Math.PI * 2); c.fill(); }, c.fillStyle, 18);
+    }
+  }
+  if (key === 'jungle') {
+    c.fillStyle = 'rgba(70,110,50,.35)';
+    for (let i = 0; i < 18; i++) { c.beginPath(); c.ellipse(X(0.02 + r() * 0.9), Y(0.25 + r() * 0.35), Y(0.02 + r() * 0.03), Y(0.01 + r() * 0.015), 0, 0, Math.PI * 2); c.fill(); }
+    for (let i = 0; i < 9; i++) {
+      const x0 = BACK.x0 + r() * (BACK.x1 - BACK.x0), len = 0.06 + r() * 0.14;
+      c.strokeStyle = '#2f5a2c'; c.lineWidth = Y(0.004);
+      c.beginPath(); c.moveTo(X(x0), Y(BACK.top)); c.quadraticCurveTo(X(x0 + 0.02), Y(BACK.top + len / 2), X(x0 - 0.005), Y(BACK.top + len)); c.stroke();
+      for (let k = 0; k < 5; k++) { c.fillStyle = k % 2 ? '#3f8a46' : '#2f6b3a'; c.beginPath(); c.ellipse(X(x0 + 0.008 * Math.sin(k)), Y(BACK.top + len * k / 5), Y(0.009), Y(0.005), k, 0, Math.PI * 2); c.fill(); }
+    }
+  }
+  if (key === 'frost') {
+    poly([[BACK.x0, BACK.top - 0.022], [BACK.x1, BACK.top - 0.022], [BACK.x1, BACK.top - 0.008], [BACK.x0, BACK.top - 0.008]], '#ffffff');
+    poly([[BACK.x1, RW.backTop - 0.02], [1, rwTopNear - 0.04], [1, rwTopNear - 0.015], [BACK.x1, RW.backTop - 0.006]], '#ffffff');
+  }
+
+  // floor
+  c.save();
+  c.beginPath(); [[0, lwBot], [BACK.x0, BACK.bottom], [BACK.x1, BACK.bottom], [1, rwBotNear], [1, 1.01], [0, 1.01]].forEach(([x, y], i) => i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y))); c.closePath();
+  c.fillStyle = lg(0, BACK.bottom, 0, 1, m.floor); c.fill(); c.clip();
+  for (let i = -10; i <= 10; i++) {
+    const xb = 0.5 + i * 0.055, xn = VP.x + (xb - VP.x) * (1 - VP.y) / (BACK.bottom - VP.y);
+    line(xb, BACK.bottom, xn, 1, key === 'range' && i % 4 === 0 ? 'rgba(255,162,61,.55)' : 'rgba(0,0,0,.08)', key === 'range' && i % 4 === 0 ? 4 : 1.5);
+  }
+  for (let k = 1; k < 9; k++) { const y = BACK.bottom + (1 - BACK.bottom) * Math.pow(k / 9, 1.8); line(0, y, 1, y, 'rgba(0,0,0,.06)', 1.5); }
+  if (key === 'neon') {
+    [[0.13, m.accent], [0.5, m.accent2], [0.8, '#ffd36e']].forEach(([x, col]) => {
+      const g = c.createRadialGradient(X(x), Y(0.82), 0, X(x), Y(0.82), Y(0.2));
+      g.addColorStop(0, col + '55'); g.addColorStop(1, col + '00'); c.fillStyle = g; c.fillRect(0, Y(0.6), w, Y(0.4));
+    });
+  }
+  if (key === 'frost') {
+    c.fillStyle = '#ffffff';
+    [[0.1, 0.8, 0.12], [0.34, 0.62, 0.06], [0.68, 0.63, 0.07], [0.92, 0.84, 0.1]].forEach(([x, y, rr]) => { c.beginPath(); c.ellipse(X(x), Y(y), Y(rr * 1.4), Y(rr * 0.35), 0, 0, Math.PI * 2); c.fill(); });
+  }
+  // ambient occlusion along wall bases
+  c.fillStyle = lg(0, BACK.bottom, 0, BACK.bottom + 0.05, ['rgba(0,0,0,.22)', 'rgba(0,0,0,0)']);
+  c.fillRect(0, Y(BACK.bottom), w, Y(0.05));
+  c.restore();
+  c.fillStyle = lg(0, BACK.bottom - 0.03, 0, BACK.bottom, ['rgba(0,0,0,0)', 'rgba(0,0,0,.16)']);
+  c.fillRect(X(BACK.x0), Y(BACK.bottom - 0.03), X(BACK.x1 - BACK.x0), Y(0.03));
+
+  // crates
+  const box = (x0, x1, yb, hgt, k) => {
+    const sh = p => [VP.x + (p[0] - VP.x) * k, VP.y + (p[1] - VP.y) * k];
+    const ftl = [x0, yb - hgt], ftr = [x1, yb - hgt], fbl = [x0, yb], fbr = [x1, yb];
+    const btl = sh(ftl), btr = sh(ftr), bbl = sh(fbl), bbr = sh(fbr);
+    if (x1 < VP.x) poly([ftr, btr, bbr, fbr], m.crateEdge);
+    else if (x0 > VP.x) poly([ftl, btl, bbl, fbl], m.crateEdge);
+    poly([ftl, ftr, btr, btl], m.crateTop);
+    poly([ftl, ftr, fbr, fbl], m.crate);
+    const ins = 0.008;
+    c.strokeStyle = m.crateEdge; c.lineWidth = Y(0.006);
+    c.strokeRect(X(x0 + ins), Y(yb - hgt + ins), X(x1 - x0 - 2 * ins), Y(hgt - 2 * ins));
+    c.beginPath(); c.moveTo(X(x0 + ins), Y(yb - ins)); c.lineTo(X(x1 - ins), Y(yb - hgt + ins)); c.stroke();
+    if (key === 'frost') poly([ftl, ftr, btr, btl], '#ffffff');
+  };
+  box(0.1, 0.25, 0.9, 0.17, 0.86);
+  box(0.665, 0.8, 0.86, 0.13, 0.88);
+  box(0.68, 0.775, 0.73, 0.09, 0.9);
+
+  // foreground foliage / props
+  if (key === 'jungle') {
+    for (let i = 0; i < 26; i++) {
+      const side = i % 2, x = side ? 0.9 + r() * 0.12 : r() * 0.1, y = 0.82 + r() * 0.2;
+      c.fillStyle = ['#2f6b3a', '#3f8a46', '#25502c'][i % 3];
+      c.beginPath(); c.ellipse(X(x), Y(y), Y(0.06), Y(0.022), (side ? -1 : 1) * (0.4 + r() * 0.8), 0, Math.PI * 2); c.fill();
+    }
+  }
+  if (key === 'frost') {
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    for (let i = 0; i < 160; i++) { c.beginPath(); c.arc(X(r()), Y(r()), Y(0.0015 + r() * 0.003), 0, Math.PI * 2); c.fill(); }
+  }
+  // grain
+  c.fillStyle = m.grime;
+  for (let i = 0; i < 2600; i++) { c.globalAlpha = r() * 0.12; c.fillRect(X(r()), Y(r()), 1 + r() * 2.5, 1 + r() * 2.5); }
+  c.globalAlpha = 1;
+}
+
+/* ================= enemy (original character) ================= */
+const ENEMY_FEET = BACK.bottom + 0.012, ENEMY_H = 0.205;
+function enemyGeom(fx) {
+  const headR = ENEMY_H * 0.062;
+  return {x: fx, feet: ENEMY_FEET, h: ENEMY_H, headR, headY: ENEMY_FEET - ENEMY_H + headR * 1.15};
+}
+function drawEnemy(c, w, h, e, m, now) {
+  const g = enemyGeom(e.x), X = f => f * w, Y = f => f * h, col = m.enemy;
+  c.save();
+  if (!e.alive) {
+    const t = Math.min(1, (now - e.deadAt) / 450);
+    c.globalAlpha = 1 - t * 0.85;
+    c.translate(X(g.x), Y(g.feet)); c.rotate(t * 1.3 * e.fallDir); c.translate(-X(g.x), -Y(g.feet));
+  }
+  const H = g.h, x = g.x, f = g.feet;
+  const rr = (x0, y0, ww, hh, rad, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(X(x0), Y(y0), X(ww), Y(hh), Y(rad)); c.fill(); };
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(X(x), Y(f), Y(H * 0.18), Y(H * 0.03), 0, 0, Math.PI * 2); c.fill();
+  const step = Math.sin(e.phase * 2) * 0.012;
+  rr(x - H * 0.075 + step, f - H * 0.46, H * 0.065, H * 0.46, H * 0.02, col.suit);
+  rr(x + H * 0.01 - step, f - H * 0.46, H * 0.065, H * 0.46, H * 0.02, col.suit);
+  rr(x - H * 0.085 + step, f - H * 0.06, H * 0.085, H * 0.06, H * 0.015, '#15171c');
+  rr(x + H * 0.005 - step, f - H * 0.06, H * 0.085, H * 0.06, H * 0.015, '#15171c');
+  rr(x - H * 0.13, f - H * 0.83, H * 0.26, H * 0.42, H * 0.06, col.jacket);
+  c.fillStyle = col.trim; c.beginPath();
+  c.moveTo(X(x - H * 0.1), Y(f - H * 0.8)); c.lineTo(X(x - H * 0.06), Y(f - H * 0.8)); c.lineTo(X(x + H * 0.1), Y(f - H * 0.48)); c.lineTo(X(x + H * 0.06), Y(f - H * 0.48)); c.closePath(); c.fill();
+  rr(x - H * 0.14, f - H * 0.47, H * 0.28, H * 0.05, H * 0.015, '#1d2027');
+  // arms + rifle
+  rr(x - H * 0.17, f - H * 0.78, H * 0.07, H * 0.24, H * 0.03, col.jacket);
+  rr(x + H * 0.1, f - H * 0.78, H * 0.07, H * 0.22, H * 0.03, col.jacket);
+  rr(x - H * 0.26, f - H * 0.62, H * 0.42, H * 0.045, H * 0.01, '#1a1c22');
+  rr(x - H * 0.08, f - H * 0.6, H * 0.04, H * 0.08, H * 0.01, '#1a1c22');
+  // head: hood, face, visor
+  c.fillStyle = col.jacket; c.beginPath(); c.arc(X(x), Y(g.headY), Y(g.headR * 1.35), 0, Math.PI * 2); c.fill();
+  c.fillStyle = col.skin; c.beginPath(); c.arc(X(x), Y(g.headY + g.headR * 0.12), Y(g.headR), 0, Math.PI * 2); c.fill();
+  c.save(); c.shadowColor = col.visor; c.shadowBlur = Y(0.02);
+  rr(x - g.headR * 0.95, g.headY - g.headR * 0.15, g.headR * 1.9, g.headR * 0.5, g.headR * 0.2, col.visor); c.restore();
+  if (e.hitFlash > now) { c.globalAlpha = 0.55; c.fillStyle = '#fff'; c.beginPath(); c.arc(X(x), Y(f - H * 0.55), Y(H * 0.45), 0, Math.PI * 2); c.fill(); }
+  c.restore();
+}
+
+/* ================= first-person viewmodel (3D-projected, points straight ahead) ================= */
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = v => Math.max(0, Math.min(255, Math.round(v * k)));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+function drawViewmodel(c, W, H, bobX, bobY, kick, flash) {
+  const f = H * 0.95, cx = W / 2, cy = H / 2;
+  const ox = 0.05 + bobX * 0.0007, oy = -0.03 - bobY * 0.0007 + kick * 0.014, oz = -kick * 0.05;
+  const P = (x, y, z) => [cx + (x + ox) / (z + oz) * f, cy - (y + oy) / (z + oz) * f];
+  const quad = (pts, fill) => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fillStyle = fill; c.fill(); };
+  const box = (x0, x1, y0, y1, z0, z1, col) => {
+    const L = [P(x0, y0, z0), P(x0, y1, z0), P(x0, y1, z1), P(x0, y0, z1)];
+    const T = [P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)];
+    const N = [P(x0, y0, z0), P(x1, y0, z0), P(x1, y1, z0), P(x0, y1, z0)];
+    if (x0 > 0) quad(L, shade(col, 0.78));
+    if (y1 < 0) quad(T, shade(col, 1.22));
+    quad(N, col);
+  };
+  // parts: [x0,x1, y0,y1, z0,z1, color]; camera looks down +z, gun sits low and to the right
+  const parts = [
+    [0.274, 0.306, -0.336, -0.300, 1.80, 1.92, '#15171c'],          // muzzle
+    [0.281, 0.299, -0.328, -0.308, 1.42, 1.80, '#1c1f25'],          // barrel
+    [0.252, 0.328, -0.352, -0.282, 0.95, 1.45, '#2e333c'],          // handguard
+    [0.268, 0.312, -0.282, -0.268, 0.62, 1.40, '#1d2026'],          // top rail
+    [0.240, 0.340, -0.365, -0.262, 0.40, 0.96, '#343a44'],          // receiver
+    [0.2385, 0.2395, -0.318, -0.306, 0.44, 0.92, '#ffa23d'],        // accent stripe
+    [0.272, 0.308, -0.268, -0.228, 0.64, 0.76, '#2a2f37'],          // sight
+    [0.266, 0.308, -0.50, -0.365, 0.78, 0.90, '#252930'],           // magazine
+    [0.30, 0.46, -0.72, -0.45, 0.18, 0.55, '#4a3f6a'],              // right sleeve
+    [0.268, 0.372, -0.46, -0.34, 0.48, 0.62, '#3a3f49'],            // right glove on grip
+    [0.10, 0.23, -0.62, -0.40, 0.75, 1.12, '#4a3f6a'],              // left sleeve
+    [0.205, 0.285, -0.395, -0.318, 1.08, 1.24, '#3a3f49']           // left glove on handguard
+  ];
+  parts.sort((a, b) => (b[4] + b[5]) - (a[4] + a[5])).forEach(p => box(...p));
+  // sight dot + sleeve stripe
+  const [dx, dy] = P(0.29, -0.236, 0.64);
+  c.fillStyle = '#ff4d4d'; c.beginPath(); c.arc(dx, dy, H * 0.006, 0, Math.PI * 2); c.fill();
+  quad([P(0.30, -0.62, 0.20), P(0.30, -0.58, 0.20), P(0.30, -0.47, 0.52), P(0.30, -0.51, 0.52)], '#ffa23d');
+  if (flash > 0) {
+    const [mx, my] = P(0.29, -0.318, 1.93);
+    c.save(); c.translate(mx, my); c.globalAlpha = Math.min(1, flash * 25);
+    const rad = H * 0.07;
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, rad); g.addColorStop(0, '#fff8d6'); g.addColorStop(0.35, '#ffcf5a'); g.addColorStop(1, 'rgba(255,140,40,0)');
+    c.fillStyle = g; c.beginPath();
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, r = i % 2 ? rad * 0.3 : rad * (0.8 + Math.random() * 0.3); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    c.closePath(); c.fill(); c.restore();
+  }
+}
+
+/* ================= HUD ================= */
+function drawHUD(c, W, H, G, now) {
+  const s = Math.max(0.42, H / 1080);
+  const font = (wt, px) => `${wt} ${Math.round(px * s)}px "Chakra Petch", sans-serif`;
+  c.save(); c.textBaseline = 'middle';
+  // round bar
+  const tw = 300 * s, tx = W / 2 - tw / 2, ty = 18 * s;
+  c.fillStyle = 'rgba(12,16,22,.62)'; c.beginPath(); c.roundRect(tx, ty, tw, 46 * s, 6 * s); c.fill();
+  c.fillStyle = '#4fd1c5'; c.fillRect(tx, ty, 6 * s, 46 * s);
+  c.fillStyle = '#ff6b5a'; c.fillRect(tx + tw - 6 * s, ty, 6 * s, 46 * s);
+  const left = Math.max(0, 100 - ((now / 1000) % 100));
+  const mm = Math.floor(left / 60), ss = String(Math.floor(left % 60)).padStart(2, '0');
+  c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = font(700, 26);
+  c.fillText(`${mm}:${ss}`, W / 2, ty + 23 * s);
+  c.font = font(700, 24); c.fillStyle = '#4fd1c5'; c.fillText('7', tx + 50 * s, ty + 23 * s);
+  c.fillStyle = '#ff6b5a'; c.fillText('5', tx + tw - 50 * s, ty + 23 * s);
+  // stats
+  c.textAlign = 'right'; c.font = font(600, 18); c.fillStyle = 'rgba(255,255,255,.9)';
+  const hs = G.hits ? Math.round(G.heads / G.hits * 100) : 0;
+  c.fillText(`ELIMS ${G.kills}   HS ${hs}%   ACC ${G.shots ? Math.round(G.hits / G.shots * 100) : 0}%`, W - 24 * s, 40 * s);
+  // minimap
+  const mx = 110 * s, my = 110 * s, mr = 86 * s;
+  c.fillStyle = 'rgba(12,16,22,.55)'; c.beginPath(); c.arc(mx, my, mr, 0, Math.PI * 2); c.fill();
+  c.save(); c.beginPath(); c.arc(mx, my, mr, 0, Math.PI * 2); c.clip();
+  c.fillStyle = 'rgba(210,220,230,.28)';
+  [[-60, -20, 120, 26], [-14, -80, 28, 120], [20, 10, 60, 22], [-80, 30, 40, 60]].forEach(([x, y, w2, h2]) => c.fillRect(mx + x * s, my + y * s, w2 * s, h2 * s));
+  if (G.enemy.alive) { c.fillStyle = '#ff5a5a'; c.beginPath(); c.arc(mx + (G.enemy.x - 0.5) * 300 * s, my - 52 * s, 5 * s, 0, Math.PI * 2); c.fill(); }
+  c.restore();
+  c.fillStyle = '#ffd36e'; c.beginPath(); c.moveTo(mx, my - 10 * s); c.lineTo(mx + 7 * s, my + 7 * s); c.lineTo(mx - 7 * s, my + 7 * s); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 2 * s; c.beginPath(); c.arc(mx, my, mr, 0, Math.PI * 2); c.stroke();
+  // health
+  const by = H - 54 * s;
+  c.fillStyle = 'rgba(12,16,22,.6)'; c.beginPath(); c.roundRect(24 * s, by - 30 * s, 250 * s, 60 * s, 6 * s); c.fill();
+  c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = font(700, 40); c.fillText('100', 40 * s, by + 2 * s);
+  c.font = font(600, 16); c.fillStyle = '#9fd8ff'; c.fillText('50 SHIELD', 130 * s, by - 8 * s);
+  c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(130 * s, by + 8 * s, 126 * s, 8 * s);
+  c.fillStyle = '#ffffff'; c.fillRect(130 * s, by + 8 * s, 126 * s, 8 * s);
+  // ammo
+  c.textAlign = 'center';
+  c.fillStyle = 'rgba(12,16,22,.6)'; c.beginPath(); c.roundRect(W / 2 - 90 * s, by - 30 * s, 180 * s, 60 * s, 6 * s); c.fill();
+  if (now < G.reloadUntil) { c.fillStyle = '#ffd36e'; c.font = font(700, 22); c.fillText('RELOADING', W / 2, by); }
+  else {
+    c.fillStyle = G.ammo <= 5 ? '#ff6b5a' : '#fff'; c.font = font(700, 40); c.fillText(G.ammo, W / 2 - 20 * s, by + 2 * s);
+    c.fillStyle = 'rgba(255,255,255,.65)'; c.font = font(600, 20); c.fillText(`/ ${G.reserve}`, W / 2 + 42 * s, by + 6 * s);
+  }
+  // popup
+  if (G.popup && now - G.popup.t < 900) {
+    const a = 1 - (now - G.popup.t) / 900;
+    c.globalAlpha = a; c.fillStyle = G.popup.head ? '#ffd36e' : '#fff'; c.font = font(700, 30);
+    c.fillText(G.popup.text, W / 2, H * 0.36 - (1 - a) * 20 * s);
+    c.globalAlpha = 1;
+  }
+  // hint
+  if (!G.locked) {
+    const msg = G.lockFailed ? 'Drag to aim · hold to spray' : 'Click to aim & shoot · WASD move · R reload · Esc release';
+    c.font = font(600, 17);
+    const mw = c.measureText(msg).width + 32 * s;
+    c.fillStyle = 'rgba(12,16,22,.7)'; c.beginPath(); c.roundRect(W / 2 - mw / 2, 76 * s, mw, 32 * s, 16 * s); c.fill();
+    c.fillStyle = '#fff'; c.fillText(msg, W / 2, 92 * s);
+  }
+  c.restore();
+}
+
+/* ================= game loop ================= */
+const wrap = document.getElementById('previewWrap');
+const canvas = document.getElementById('preview');
+const ctx = canvas.getContext('2d');
+const worldCache = document.createElement('canvas');
+const WORLD_SCALE = 1.5;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let mapKey = 'sunbaked', zoom = 1, soundOn = false, moveToggle = false;
+
+const G = {
+  camFX: 0.5, camFY: enemyGeom(0.5).headY, kickY: 0, kickX: 0,
+  firing: false, lastShot: 0, spray: 0, fireSpread: 0,
+  ammo: 25, reserve: 75, reloadUntil: 0, flash: 0, decals: [],
+  enemy: {x: 0.5, dir: 1, nextSwitch: 0, alive: true, hp: 150, deadAt: 0, hitFlash: 0, phase: 0, fallDir: 1, respawnAt: 0},
+  kills: 0, shots: 0, hits: 0, heads: 0, popup: null,
+  keys: new Set(), locked: false, lockFailed: false, bob: 0
+};
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.max(2, Math.round(rect.width * dpr));
+  canvas.height = Math.max(2, Math.round(rect.height * dpr));
+  worldCache.width = Math.round(canvas.width * WORLD_SCALE);
+  worldCache.height = Math.round(canvas.height * WORLD_SCALE);
+  drawWorld(worldCache.getContext('2d'), worldCache.width, worldCache.height, mapKey);
+}
+new ResizeObserver(resize).observe(wrap);
+
+const isMoving = () => moveToggle || G.keys.size > 0;
+
+function clampCam() {
+  const W = canvas.width, H = canvas.height, ww = worldCache.width, wh = worldCache.height;
+  const hx = W / (2 * zoom) / ww, hy = H / (2 * zoom) / wh;
+  G.camFX = Math.min(1 - hx, Math.max(hx, G.camFX));
+  G.camFY = Math.min(1 - hy, Math.max(hy, G.camFY));
+}
+function look(dx, dy) {
+  const dpr = window.devicePixelRatio || 1;
+  G.camFX += dx * dpr * 0.9 / (zoom * worldCache.width);
+  G.camFY += dy * dpr * 0.9 / (zoom * worldCache.height);
+  clampCam();
+}
+
+let actx = null;
+function shotSound() {
+  if (!soundOn || !actx) return;
+  try {
+    const t = actx.currentTime, len = 0.16;
+    const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * len), actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+    const src = actx.createBufferSource(); src.buffer = buf;
+    const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2400;
+    const g = actx.createGain(); g.gain.value = 0.28;
+    src.connect(f).connect(g).connect(actx.destination); src.start(t);
+    const o = actx.createOscillator(), og = actx.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    og.gain.setValueAtTime(0.35, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    o.connect(og).connect(actx.destination); o.start(t); o.stop(t + 0.15);
+  } catch {}
+}
+
+function startReload(now) {
+  if (G.reserve <= 0) { G.reserve = 75; }
+  if (G.ammo >= 25 || now < G.reloadUntil) return;
+  G.reloadUntil = now + 1500;
+  setTimeout(() => { const need = 25 - G.ammo, take = Math.min(need, G.reserve); G.ammo += take; G.reserve -= take; if (G.reserve <= 0) G.reserve = 75; }, 1500);
+}
+
+function shoot(now) {
+  const ww = worldCache.width, wh = worldCache.height, H = canvas.height;
+  G.ammo--; G.shots++; G.lastShot = now; G.flash = 0.05; G.spray++;
+  G.fireSpread = Math.min(14, G.fireSpread + 2.5);
+  let dev = G.spray <= 1 ? 0 : Math.min(1.5 + G.spray * 1.3, 18);
+  if (isMoving()) dev += 12;
+  const ang = Math.random() * Math.PI * 2, rad = Math.sqrt(Math.random()) * dev;
+  const gx = Math.cos(ang) * rad, gy = Math.sin(ang) * rad * 0.8 - Math.min(G.spray, 10) * 0.6;
+  const px = H / 1080;
+  const wx = (G.camFX * ww + G.kickX) + gx * px, wy = (G.camFY * wh - G.kickY) + gy * px;
+  const fx = wx / ww, fy = wy / wh;
+  // recoil
+  G.kickY = Math.min(wh * 0.05, G.kickY + wh * 0.0035);
+  if (G.spray > 5) G.kickX += (Math.random() - 0.5) * ww * 0.004;
+  shotSound();
+  const e = G.enemy;
+  if (e.alive) {
+    const g = enemyGeom(e.x);
+    const dxh = (fx - g.x) * ww, dyh = (fy - g.headY) * wh;
+    const headHit = Math.hypot(dxh, dyh) <= g.headR * 1.3 * wh;
+    const bodyHit = fx > g.x - g.h * 0.14 * wh / ww && fx < g.x + g.h * 0.14 * wh / ww && fy > g.feet - g.h * 0.86 && fy < g.feet;
+    if (headHit || bodyHit) {
+      G.hits++;
+      if (headHit) { G.heads++; e.hp = 0; } else e.hp -= 40;
+      e.hitFlash = now + 70;
+      if (e.hp <= 0) {
+        e.alive = false; e.deadAt = now; e.respawnAt = now + 1300; e.fallDir = Math.random() < 0.5 ? -1 : 1; G.kills++;
+        G.popup = {text: headHit ? 'HEADSHOT' : 'ELIMINATED', head: headHit, t: now};
+      }
+      return;
+    }
+  }
+  G.decals.push({fx, fy, t: now});
+  if (G.decals.length > 60) G.decals.shift();
+}
+
+function update(dt, now) {
+  // enemy strafe (ADAD)
+  const e = G.enemy;
+  if (!e.alive && now > e.respawnAt) { Object.assign(e, {alive: true, hp: 150, x: 0.4 + Math.random() * 0.2}); }
+  if (e.alive && !reduceMotion) {
+    if (now > e.nextSwitch) { e.dir = Math.random() < 0.5 ? -1 : 1; e.speed = Math.random() < 0.25 ? 0 : 0.035 + Math.random() * 0.04; e.nextSwitch = now + 250 + Math.random() * 900; }
+    e.x += e.dir * (e.speed || 0) * dt;
+    if (e.x < 0.39) { e.x = 0.39; e.dir = 1; } if (e.x > 0.61) { e.x = 0.61; e.dir = -1; }
+    if (e.speed) e.phase += dt * 10;
+  }
+  // firing
+  if (G.firing && now >= G.reloadUntil && now - G.lastShot >= 100) {
+    if (G.ammo > 0) shoot(now); else startReload(now);
+  }
+  if (!G.firing || now - G.lastShot > 160) {
+    G.fireSpread = Math.max(0, G.fireSpread - dt * 40);
+    G.kickY *= Math.exp(-dt * 7); G.kickX *= Math.exp(-dt * 7);
+    if (now - G.lastShot > 300) G.spray = 0;
+  }
+  G.flash = Math.max(0, G.flash - dt);
+  if (isMoving() && !reduceMotion) G.bob += dt * 9;
+}
+
+function frame(now) {
+  const W = canvas.width, H = canvas.height;
+  if (!W || !worldCache.width) return;
+  const ww = worldCache.width, wh = worldCache.height, m = MAPS[mapKey];
+  const moving = isMoving();
+  const bobX = moving ? Math.sin(G.bob) * 10 : 0, bobY = moving ? Math.abs(Math.cos(G.bob)) * 8 : 0;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  // world
+  ctx.save();
+  ctx.translate(W / 2, H / 2 + bobY * 0.15 * H / 1080);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-(G.camFX * ww + G.kickX), -(G.camFY * wh - G.kickY));
+  ctx.drawImage(worldCache, 0, 0);
+  G.decals.forEach(d => {
+    const age = (now - d.t) / 1000; if (age > 6) return;
+    ctx.globalAlpha = Math.min(1, 6 - age);
+    ctx.fillStyle = 'rgba(20,16,12,.85)'; ctx.beginPath(); ctx.arc(d.fx * ww, d.fy * wh, wh * 0.0032, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(d.fx * ww, d.fy * wh, wh * 0.0055, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  if (G.enemy.alive || now - G.enemy.deadAt < 600) drawEnemy(ctx, ww, wh, G.enemy, m, now);
+  ctx.restore();
+  // viewmodel + hud
+  const kick = G.flash > 0 ? 1 : Math.min(1, G.kickY / (wh * 0.02)) * 0.3;
+  drawViewmodel(ctx, W, H, bobX, bobY, kick, G.flash);
+  drawHUD(ctx, W, H, G, now);
+  // crosshair
+  const u = (H / 1080) * zoom;
+  const inSp = (moving && state['0m'] ? 3 : 0) + (state['0f'] ? G.fireSpread * 0.5 : 0);
+  const outSp = (moving && state['1m'] ? 7 : 0) + (state['1f'] ? G.fireSpread : 0);
+  drawCrosshair(ctx, Math.round(W / 2), Math.round(H / 2), u, state, inSp, outSp);
+}
+
+let last = 0;
+function loop(t) {
+  const dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
+  update(dt, t); frame(t);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---- input ---- */
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  if (e.pointerType === 'mouse' && !G.locked && !G.lockFailed && canvas.requestPointerLock) {
+    try {
+      const p = canvas.requestPointerLock();
+      if (p && p.catch) p.catch(() => { G.lockFailed = true; });
+    } catch { G.lockFailed = true; }
+    setTimeout(() => { if (!G.locked) G.lockFailed = true; }, 600);
+    return;
+  }
+  if (G.locked) { G.firing = true; return; }
+  drag = {x: e.clientX, y: e.clientY, id: e.pointerId};
+  try { canvas.setPointerCapture(e.pointerId); } catch {}
+  if (e.pointerType === 'mouse') G.firing = true;
+});
+canvas.addEventListener('pointermove', e => {
+  if (G.locked) { look(e.movementX, e.movementY); return; }
+  if (drag && drag.id === e.pointerId) { look(e.clientX - drag.x, e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY; }
+});
+window.addEventListener('pointerup', () => { G.firing = false; drag = null; });
+document.addEventListener('pointerlockchange', () => {
+  G.locked = document.pointerLockElement === canvas;
+  wrap.classList.toggle('locked', G.locked);
+  if (!G.locked) { G.keys.clear(); G.firing = false; }
+});
+document.addEventListener('pointerlockerror', () => { G.lockFailed = true; });
+const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD'];
+window.addEventListener('keydown', e => {
+  const active = G.locked || document.activeElement === canvas;
+  if (!active) return;
+  if (MOVE_KEYS.includes(e.code)) { G.keys.add(e.code); e.preventDefault(); }
+  if (e.code === 'KeyR') startReload(performance.now());
+});
+window.addEventListener('keyup', e => { G.keys.delete(e.code); });
+window.addEventListener('blur', () => { G.keys.clear(); G.firing = false; });
+
+function segBind(id, cb) {
+  const seg = document.getElementById(id);
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    cb(b.dataset.v);
+  });
+}
+segBind('mapSeg', v => { mapKey = v; G.decals = []; resize(); });
+segBind('zoomSeg', v => { zoom = +v; clampCam(); });
+
+const fireBtn = document.getElementById('fireBtn');
+fireBtn.addEventListener('pointerdown', e => { e.preventDefault(); G.firing = true; });
+fireBtn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); G.firing = true; } });
+fireBtn.addEventListener('keyup', () => { G.firing = false; });
+document.getElementById('moveBtn').addEventListener('click', e => { moveToggle = !moveToggle; e.currentTarget.setAttribute('aria-pressed', moveToggle); });
+document.getElementById('soundBtn').addEventListener('click', e => {
+  soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', soundOn);
+  if (soundOn) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch { soundOn = false; e.currentTarget.setAttribute('aria-pressed', false); } }
+});
+document.getElementById('fsBtn').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await wrap.requestFullscreen();
+  } catch { say('Your browser blocked fullscreen here. Open the page in its own tab to use it.', 'err'); }
+});
+
+/* ================= controls ================= */
+const inputs = {};
+function buildFields() {
+  for (const [container, fields] of Object.entries(FIELDS)) {
+    const el = document.getElementById(container);
+    fields.forEach(f => {
+      const id = 'f_' + f.k;
+      const row = document.createElement('div');
+      if (f.type === 'bool') {
+        row.className = 'toggle-row';
+        row.innerHTML = `<label for="${id}">${f.label}</label><span class="switch"><input type="checkbox" id="${id}"><span></span></span>`;
+        const inp = row.querySelector('input');
+        inp.addEventListener('change', () => { state[f.k] = inp.checked ? 1 : 0; changed(); });
+        inputs[f.k] = {row, set: v => inp.checked = !!v, f};
+      } else {
+        row.className = 'row';
+        row.innerHTML = `<label for="${id}">${f.label}</label><input type="range" id="${id}" min="${f.min}" max="${f.max}" step="${f.step}"><input type="number" id="${id}_n" min="${f.min}" max="${f.max}" step="${f.step}" aria-label="${f.label} value">`;
+        const [rg, num] = row.querySelectorAll('input');
+        rg.addEventListener('input', () => { state[f.k] = +rg.value; num.value = fmt(rg.value); changed(); });
+        num.addEventListener('change', () => { state[f.k] = Math.min(f.max, Math.max(f.min, +num.value || 0)); changed(); });
+        inputs[f.k] = {row, set: v => { rg.value = v; num.value = fmt(v); }, f};
+      }
+      el.appendChild(row);
+    });
+  }
+}
+function syncControls() {
+  for (const k in inputs) {
+    const {row, set, f} = inputs[k];
+    set(state[k]);
+    const on = (!f.dep || !!state[f.dep]) && (!f.dep2 || !!state[f.dep2]);
+    row.classList.toggle('disabled', !on);
+  }
+  document.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c === state.c));
+  document.getElementById('customPick').value = '#' + state.u;
+  document.getElementById('customHex').value = state.u;
+}
+
+const swWrap = document.getElementById('swatches');
+COLORS.forEach(([name, hex], i) => {
+  const b = document.createElement('button');
+  b.className = 'sw'; b.dataset.c = i; b.style.background = '#' + hex; b.title = name; b.setAttribute('aria-label', name);
+  b.addEventListener('click', () => { state.c = i; changed(); });
+  swWrap.appendChild(b);
+});
+const customWrap = document.createElement('span');
+customWrap.className = 'custom-color';
+customWrap.innerHTML = `<button class="sw" data-c="8" aria-label="Custom color" title="Custom color" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></button><input type="color" id="customPick" aria-label="Pick custom color"><input type="text" id="customHex" maxlength="6" aria-label="Custom color hex">`;
+swWrap.appendChild(customWrap);
+customWrap.querySelector('.sw').addEventListener('click', () => { state.c = 8; changed(); });
+document.getElementById('customPick').addEventListener('input', e => { state.c = 8; state.u = e.target.value.slice(1).toUpperCase(); changed(); });
+document.getElementById('customHex').addEventListener('change', e => {
+  const v = e.target.value.replace('#','').toUpperCase();
+  if (/^[0-9A-F]{6}$/.test(v)) { state.c = 8; state.u = v; }
+  changed();
+});
+
+const codeEl = document.getElementById('code');
+function refresh() { syncControls(); codeEl.textContent = genCode(state); markActive(); }
+function changed() { activePreset = null; refresh(); }
+function loadState(s, presetName = null) { state = {...s}; activePreset = presetName; refresh(); }
+
+/* ---- copy / import ---- */
+const msg = document.getElementById('codeMsg');
+function say(text, cls) { msg.textContent = text; msg.className = 'msg ' + (cls || ''); }
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const text = codeEl.textContent;
+  try { await navigator.clipboard.writeText(text); say('Copied. Paste it into Import Profile Code in game.', 'ok'); }
+  catch {
+    const range = document.createRange(); range.selectNodeContents(codeEl);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    let ok = false; try { ok = document.execCommand('copy'); } catch {}
+    say(ok ? 'Copied.' : 'Code selected. Press Ctrl+C (or Cmd+C) to copy.', ok ? 'ok' : '');
+  }
+});
+function doImport() {
+  const v = document.getElementById('importInput').value;
+  if (!v.trim()) { say('Paste a code first, for example 0;P;c;5;h;0;0l;4;0o;2;0a;1;0f;0;1b;0', 'err'); return; }
+  try { loadState(parseCode(v)); say('Code loaded.', 'ok'); }
+  catch (e) { say(e.message, 'err'); }
+}
+document.getElementById('importBtn').addEventListener('click', doImport);
+document.getElementById('importInput').addEventListener('keydown', e => { if (e.key === 'Enter') doImport(); });
+
+/* ---- thumbnails ---- */
+function thumb(s, size = 60) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const c = document.createElement('canvas');
+  c.width = c.height = Math.round(size * dpr);
+  const x = c.getContext('2d');
+  x.fillStyle = '#6b7079'; x.fillRect(0, 0, c.width, c.height);
+  const u = Math.min(2 * dpr, (c.width / 2 - 2) / extentUnits(s));
+  drawCrosshair(x, c.width / 2, c.height / 2, u, s);
+  return c;
+}
+
+/* ---- preset library ---- */
+const CATS = ['All', ...Object.keys(PRESET_SRC)];
+let catFilter = 'All', query = '';
+const chipWrap = document.getElementById('chips'), presetWrap = document.getElementById('presets');
+CATS.forEach(cat => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.textContent = cat; b.setAttribute('aria-pressed', cat === 'All');
+  b.addEventListener('click', () => { catFilter = cat; chipWrap.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); filterPresets(); });
+  chipWrap.appendChild(b);
+});
+PRESETS.forEach(p => {
+  const b = document.createElement('button');
+  b.className = 'preset'; b.title = `${p.name} · ${p.cat}`;
+  b.appendChild(thumb(p.s));
+  b.appendChild(Object.assign(document.createElement('span'), {textContent: p.name}));
+  b.addEventListener('click', () => { loadState(p.s, p.name); say(`Loaded ${p.name}.`, 'ok'); });
+  p.el = b;
+  presetWrap.appendChild(b);
+});
+function filterPresets() {
+  let n = 0;
+  PRESETS.forEach(p => {
+    const show = (catFilter === 'All' || p.cat === catFilter) && (!query || (p.name + ' ' + p.cat).toLowerCase().includes(query));
+    p.el.hidden = !show; if (show) n++;
+  });
+  document.getElementById('presetCount').textContent = n ? `Showing ${n} of ${PRESETS.length}` : 'No presets match. Try another word.';
+}
+function markActive() { PRESETS.forEach(p => p.el && p.el.classList.toggle('active', p.name === activePreset)); }
+document.getElementById('presetSearch').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); filterPresets(); });
+document.getElementById('randomBtn').addEventListener('click', () => {
+  const pool = PRESETS.filter(p => !p.el.hidden && p.name !== activePreset);
+  const p = (pool.length ? pool : PRESETS)[Math.floor(Math.random() * (pool.length || PRESETS.length))];
+  loadState(p.s, p.name); say(`Surprise: ${p.name} (${p.cat}).`, 'ok');
+  p.el.scrollIntoView({block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth'});
+});
+
+/* ---- saved crosshairs ---- */
+const KEY = 'crosshair-lab-saves';
+function loadSaves() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+function storeSaves(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch { return false; } }
+function renderSaves() {
+  const list = loadSaves(), ul = document.getElementById('savedList');
+  ul.innerHTML = '';
+  if (!list.length) { ul.innerHTML = '<p class="empty">Nothing saved yet. Name your crosshair above and press Save.</p>'; return; }
+  list.forEach((item, i) => {
+    let s; try { s = parseCode(item.code); } catch { return; }
+    const li = document.createElement('li');
+    li.appendChild(thumb(s, 36));
+    li.appendChild(Object.assign(document.createElement('span'), {className: 'name', textContent: item.name, title: item.code}));
+    const load = Object.assign(document.createElement('button'), {className: 'btn', textContent: 'Load'});
+    load.addEventListener('click', () => { loadState(s); say(`Loaded ${item.name}.`, 'ok'); });
+    const del = Object.assign(document.createElement('button'), {className: 'btn', textContent: 'Delete'});
+    del.setAttribute('aria-label', `Delete ${item.name}`);
+    del.addEventListener('click', () => { const l = loadSaves(); l.splice(i, 1); storeSaves(l); renderSaves(); });
+    li.append(load, del);
+    ul.appendChild(li);
+  });
+}
+document.getElementById('saveForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const inp = document.getElementById('saveName');
+  const name = inp.value.trim() || activePreset || `Crosshair ${loadSaves().length + 1}`;
+  const list = loadSaves(); list.unshift({name, code: genCode(state)});
+  if (storeSaves(list)) { inp.value = ''; renderSaves(); say(`Saved ${name}.`, 'ok'); }
+  else say('This browser blocked saving. Copy the code instead.', 'err');
+});
+
+buildFields();
+refresh();
+filterPresets();
+renderSaves();
+document.getElementById('presetHeadCount').textContent = `${PRESETS.length} crosshairs`;
+</script>
+</body>
+</html>
