@@ -4,6 +4,15 @@ window.USEFUL_VERSION_LOG = {
   "app": "Crosshair Lab",
   "entries": [
     {
+      "version": "1.1",
+      "date": "2026-12-04",
+      "notes": [
+        "An illustrated guide on the page: how it works, tips and common questions",
+        "Its own logo",
+        "New guide: find your Valorant crosshair"
+      ]
+    },
+    {
       "version": "1.0",
       "date": "2026-11-27",
       "notes": [
