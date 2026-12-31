@@ -1179,10 +1179,11 @@ function frame(now) {
   drawCrosshair(ctx, Math.round(W / 2), Math.round(H / 2), u, state, inSp, outSp);
 }
 
-let last = 0;
+let last = 0, seen = true;
+if (window.IntersectionObserver) new IntersectionObserver(e => seen = e[0].isIntersecting).observe(canvas); // off the screen = not drawn
 function loop(t) {
   const dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
-  update(dt, t); frame(t);
+  if (seen) { update(dt, t); frame(t); }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
